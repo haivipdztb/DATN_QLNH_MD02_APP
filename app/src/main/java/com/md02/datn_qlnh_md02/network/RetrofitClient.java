@@ -1,16 +1,18 @@
 package com.md02.datn_qlnh_md02.network;
 
-// File: com/md02/datn_qlnh_md02/network/RetrofitClient.java
-
-
-
-
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.md02.datn_qlnh_md02.model.Order;
+import com.md02.datn_qlnh_md02.network.OrderItemDeserializer;
 
 import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
+/**
+ * RetrofitClient singleton - sử dụng GsonBuilder để đăng ký custom deserializer cho Order.OrderItem
+ */
 public class RetrofitClient {
 
     // **THAY THẾ ĐỊA CHỈ NÀY BẰNG BASE URL THỰC TẾ CỦA BẠN**
@@ -29,14 +31,19 @@ public class RetrofitClient {
                 .addInterceptor(logging)
                 .build();
 
-        // 3. Khởi tạo Retrofit
+        // 3. Tạo Gson với custom deserializer cho Order.OrderItem
+        Gson gson = new GsonBuilder()
+                .registerTypeAdapter(Order.OrderItem.class, new OrderItemDeserializer())
+                .create();
+
+        // 4. Khởi tạo Retrofit với Gson đã cấu hình
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(BASE_URL)
-                .addConverterFactory(GsonConverterFactory.create())
-                .client(client) // Gán OkHttpClient đã cấu hình
+                .addConverterFactory(GsonConverterFactory.create(gson))
+                .client(client)
                 .build();
 
-        // 4. Tạo đối tượng Service
+        // 5. Tạo đối tượng Service
         apiService = retrofit.create(ApiService.class);
     }
 
